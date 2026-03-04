@@ -104,6 +104,9 @@ $$\boxed{R_{0,\text{corrected}} = -31.6 + 13.8 = -17.8 \text{ dB}}$$
 
 This is consistent with the ASTRA survey-wide F125 mean of $-18.1$ dB. Values well below the seawater reference ($-0.77$ dB) indicate dielectric attenuation from saline or marine ice at the base of the Ross Ice Shelf.
 
+<img width="1376" height="508" alt="diagram_4" src="https://github.com/user-attachments/assets/f8ba2512-3462-412e-9533-ce8641c1f89b" />
+
+
 ### Reference Value
 
 Smooth ice over seawater: $R_0 = -0.77$ dB (Neal 1979). Values significantly below this indicate dielectric attenuation from saline ice, frozen marine ice, or other basal anomalies.
