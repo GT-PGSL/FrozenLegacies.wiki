@@ -1,4 +1,4 @@
-# Frozen Legacies — LYRA Reference Wiki
+# Frozen Legacies — Reference Wiki
 
 **Investigating 50 years of change beneath the Ross Ice Shelf** using archival 60 MHz airborne radar from the 1974--75 SPRI/TUD/NSF Antarctic surveys.
 
