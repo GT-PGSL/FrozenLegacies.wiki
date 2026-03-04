@@ -16,7 +16,8 @@ Phase 4  echoes.py               TIFF + cal.csv ──→ echoes.csv + figures
 Phase 5  validate_flight.py      echoes.csv + BEDMAP1 ──→ comparison figure
 ```
 
-<!-- FIGURE: LYRA pipeline flowchart would go here -->
+<img width="1376" height="500" alt="diagram_2" src="https://github.com/user-attachments/assets/0be2645a-ba4a-4ffb-a6eb-2534f11cc294" />
+
 
 ---
 
