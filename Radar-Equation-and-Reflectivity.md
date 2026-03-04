@@ -114,7 +114,7 @@ Total $R_0$ uncertainty: **$\pm\, 5$ dB** (Neal 1977, Section 6.3):
 - $\pm\, 3.5$ dB from power measurement (CRT reading precision, calibration drift)
 - $< 3$ dB from dielectric loss model (temperature profile uncertainty)
 
-<img width="1376" height="768" alt="diagram_3" src="https://github.com/user-attachments/assets/25cea919-3db7-4cd5-bd13-04aaafbddc4f" />
+<img width="1376" height="500" alt="diagram_3" src="https://github.com/user-attachments/assets/25cea919-3db7-4cd5-bd13-04aaafbddc4f" />
 
 
 
