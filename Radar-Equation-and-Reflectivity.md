@@ -25,6 +25,9 @@ Over the flat Ross Ice Shelf, the ice--bed interface is smooth at this scale $\R
 
 This is confirmed independently by Neal (1979) and Millar (1981). Using $40\log_{10}$ would systematically overestimate spreading loss and produce $R_0$ values that are too high.
 
+<img width="1376" height="500" alt="diagram_3" src="https://github.com/user-attachments/assets/be053251-df95-40e3-ba46-8ec57c7d6307" />
+
+
 ---
 
 ## 2. The Full Radar Equation
@@ -116,9 +119,6 @@ Smooth ice over seawater: $R_0 = -0.77$ dB (Neal 1979). Values significantly bel
 Total $R_0$ uncertainty: **$\pm\, 5$ dB** (Neal 1977, Section 6.3):
 - $\pm\, 3.5$ dB from power measurement (CRT reading precision, calibration drift)
 - $< 3$ dB from dielectric loss model (temperature profile uncertainty)
-
-
-<img width="1376" height="500" alt="diagram_3" src="https://github.com/user-attachments/assets/be053251-df95-40e3-ba46-8ec57c7d6307" />
 
 
 
