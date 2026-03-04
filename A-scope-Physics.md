@@ -12,7 +12,8 @@ Each A-scope frame is a single radar pulse return, photographed from the CRT scr
 
 After scanning to TIFF, each frame is approximately **3000 px wide** and **2400 px tall**. A typical TIFF reel contains 12--13 consecutive frames separated by bright inter-frame borders (~200 px wide).
 
-<!-- FIGURE: A-scope frame anatomy diagram would go here -->
+<img width="1376" height="768" alt="diagram_1" src="https://github.com/user-attachments/assets/4b801ba0-3ee8-474a-99e2-67c8aa5f736f" />
+
 
 ### 1.2 Signal Sequence
 
