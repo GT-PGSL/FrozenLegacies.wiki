@@ -1,0 +1,131 @@
+# Running LYRA
+
+> Flight and single-TIFF workflows, command-line options, keyboard controls, output structure, frame exclusion criteria, and troubleshooting.
+
+---
+
+## Flight Workflow (Recommended)
+
+The `run_flight.py` orchestrator runs all five phases for an entire flight, with interactive pauses for picks and quality review:
+
+```bash
+# Process an entire flight end-to-end:
+python tools/LYRA/run_flight.py 126
+
+# Use ASTRA CBDs instead of OCR:
+python tools/LYRA/run_flight.py 127 --method manual
+
+# Resume from a specific phase (skip Phases 1 + 2):
+python tools/LYRA/run_flight.py 126 --resume-from 3
+
+# Skip the Phase 2 pause (picks already done):
+python tools/LYRA/run_flight.py 126 --skip-picks
+```
+
+**What the orchestrator does:**
+
+1. **Phase 1** — Runs `detect_frames.py` on all TIFFs $\rightarrow$ prints a CBD table $\rightarrow$ pauses for review
+2. **Phase 2** — Launches `pick_calibration.py --flight {FLT}` for interactive picks (Q = next TIFF, Esc = quit)
+3. **Phase 3** — Runs `calibrate.py` on all TIFFs $\rightarrow$ prints quality table with **GOOD** / **CHECK** flags $\rightarrow$ offers to fix CHECK TIFFs interactively
+4. **Phase 4** — Runs `echoes.py` on all TIFFs (echo extraction)
+5. **Phase 5** — Runs `validate_flight.py` (BEDMAP1 validation) $\rightarrow$ prints flight summary
+
+---
+
+## Single-TIFF Workflow
+
+For processing individual TIFFs (debugging, re-processing, or testing):
+
+```bash
+# Phase 1: detect frames and assign CBDs
+python tools/LYRA/detect_frames.py Data/ascope/raw/125/40_0008400_0008424-reel_begin_end.tiff
+
+# Phase 2: interactive calibration picks
+python tools/LYRA/pick_calibration.py Data/ascope/raw/125/40_0008400_0008424-reel_begin_end.tiff
+
+# Phase 3: per-frame grid calibration
+python tools/LYRA/calibrate.py Data/ascope/raw/125/40_0008400_0008424-reel_begin_end.tiff
+
+# Phase 4: echo extraction
+python tools/LYRA/echoes.py Data/ascope/raw/125/40_0008400_0008424-reel_begin_end.tiff
+```
+
+---
+
+## Phase 1 Options
+
+| Option | Description |
+| ------ | ----------- |
+| `--method segment` | Structural 7-segment OCR (default) |
+| `--method ncc` | NCC template matching |
+| `--method manual` | Read CBDs from ASTRA picks CSV |
+| `--override 3:434 10:444` | Set anchor CBDs at specific frames; sequential propagation fills between |
+| `--cbd-start 432` | Bypass OCR entirely; assign $432, 433, 434, \ldots$ |
+
+---
+
+## Phase 2 Keyboard Controls
+
+| Key | Action |
+| --- | ------ |
+| **M** | Pick main bang position ($t = 0$) |
+| **R** | Pick reference line (known dB level) |
+| **X** | Pick x-grid line (major graticule) |
+| **Y** | Pick y-grid line (major graticule) |
+| **N** | Next frame (within current TIFF) |
+| **Q** | Save and quit (single mode) / save and advance to next TIFF (flight mode) |
+| **Esc** | Quit entirely (flight mode only) |
+
+> Every TIFF needs **M + R + X** picks on at least one frame.
+
+---
+
+## Output Directory Structure
+
+All outputs are written to `tools/LYRA/output/F{FLT}/`:
+
+```
+F125/
+├── phase1/
+│   ├── F125_frame_index.csv          # Frame boundaries + CBDs
+│   ├── F125_cal_picks.json           # User guide picks
+│   ├── F125_*_contact.png            # Contact sheet overview
+│   └── F125_*_ocr_diag.png           # OCR diagnostic figure
+├── phase3/
+│   ├── F125_cal.csv                  # Per-frame calibration
+│   └── F125_CBD*_cal.png             # Calibration diagnostic figures
+├── phase4/
+│   ├── F125_echoes.csv               # Echo extraction results
+│   └── F125_*_echoes.png             # Two-panel diagnostic figures
+└── validation/
+    └── F125_validation.png           # BEDMAP1 comparison figure
+```
+
+---
+
+## Frame Exclusion Criteria
+
+Some frames cannot be reliably calibrated. Record in `F{FLT}_cal_picks.json` with `"exclude": true` and `"exclude_reason"`:
+
+| Criterion | How to identify |
+| --------- | --------------- |
+| **Reel-begin artifact** | First frame of a TIFF; $P_\text{MB} \gg -46$ dB (e.g., $-5$ to $-8$ dB). Film leader before CRT settles. Exclude if $P_\text{MB} > -25$ dB. |
+| **Tilted graticule** | Graticule lines not parallel in the frame; no reliable grid reference |
+| **CRT window shift** | ~39 px systematic offset in the sub-baseline band; Priority B finds wrong x-grid phase |
+| **Faint/missing trace** | $P_\text{MB}$ far below the cluster median ($-46$ dB); main bang undetectable |
+| **Mid-reel splice** | 2 partial frames detected mid-TIFF; post-splice frames may have MB at noise floor |
+
+---
+
+## Troubleshooting
+
+| Problem | Solution |
+| ------- | -------- |
+| **Fixes have no effect** | Stale `.pyc` files. Run: `find . -path "*/__pycache__/lyra*" -delete` |
+| **Phase 3 blocks with "no ref pick"** | Run `pick_calibration.py`, press **R** on any frame, **Q** to save, then re-run `calibrate.py` |
+| **OCR gives wrong CBDs on F125 77xx TIFFs** | 3-digit CBDs cause the hundreds digit to be dropped. Use `--cbd-start N` or `--method manual` |
+| **Non-canonical TIFF filenames** | LYRA's `ensure_canonical_name()` auto-renames using `*_rename_log*.txt` in the same directory |
+
+---
+
+*Next: [[Glossary and References]]*
