@@ -179,9 +179,9 @@ This adaptive threshold fixed 22 F127 frames where faint CRT traces had silently
 1. Find all peaks in the smoothed trace after $t_\text{MB} + 2\;\mu$s with prominence $\geq 5$ dB and separation $\geq 80$ px
 2. Require peaks to be $> 3$ dB above noise floor
 3. **Surface selection:** First peak in the surface window (0 to 8 $\mu$s from MB). If a later peak in the window is $> 15$ dB stronger, promote it (rejects weak T/R ringing artifacts).
-4. **Bed selection:** Scan all peaks at least 2 $\mu$s (~168 m ice thickness) after the surface. Each candidate must pass:
+4. **Bed selection:** Scan all peaks at least 1.5 $\mu$s (~126 m minimum ice thickness) after the surface. Each candidate must pass:
    - **Quiet-gap check:** Between $x_\text{surface} + 1\;\mu$s and the candidate, the trace must return within 12 dB of the noise floor. Rejects surface-echo trailing oscillations.
-   - **Width check:** The echo must be $\geq 0.3\;\mu$s wide at NF + 10 dB. Rejects narrow film artifacts.
+   - **Width check:** The echo must be $\geq 0.2\;\mu$s wide at NF + 10 dB. Rejects narrow film artifacts while accepting thin-ice bed echoes (~0.25 $\mu$s wide in F126).
 5. Among all passing candidates, select the one with the **strongest power**.
 
 ### Envelope Walking
@@ -246,6 +246,58 @@ bed_asymmetry, bed_leading_rise_us, bed_trailing_tail_us,
 h_air_m, h_ice_m, h_eff_m,
 bed_envelope_suspect, artifact_max_dB
 ```
+
+### Review Mode and Manual Overrides
+
+After Phase 4, some frames may be flagged as `no_bed` or `weak_bed` even when a bed echo is visually present in the diagnostic figure. The **review mode** lets users interactively correct these false negatives.
+
+```bash
+# Review bad-status frames in a specific TIFF:
+python tools/LYRA/echoes.py 126/2525 --review
+
+# Filter to specific status:
+python tools/LYRA/echoes.py 126/2525 --review --status no_bed
+
+# Show all frames (including good):
+python tools/LYRA/echoes.py 126/2525 --review --all
+```
+
+**How it works:**
+
+1. Review mode loads the TIFF, re-extracts traces, and shows an interactive plot (CRT image + waveform)
+2. The user clicks on the CRT image to set surface or bed positions
+3. Overrides are saved to `F{FLT}_echo_overrides.json` (TWT-based, recalibration-safe)
+4. After quitting review, normal mode **automatically re-runs** on the TIFF to apply overrides and update the CSV and diagnostic PNGs
+
+**Keyboard controls:**
+
+| Key | Action |
+| --- | ------ |
+| **S** | Switch to surface mode (next click sets surface) |
+| **B** | Switch to bed mode (next click sets bed) |
+| **Click** | Set echo position at clicked location on CRT image |
+| **D** | Delete override for current frame (revert to algorithmic) |
+| **N** / Right arrow | Next frame |
+| **P** / Left arrow | Previous frame |
+| **Q** | Save overrides and quit |
+
+**Visual feedback:**
+- Algorithmic detections: green triangle (surface), orange triangle (bed)
+- Manual overrides: semi-transparent diamond markers -- magenta (surface), cyan (bed)
+- Diagnostic PNGs show `[M]` annotation next to manual markers
+
+**Override JSON format** (`F{FLT}_echo_overrides.json`):
+
+```json
+{
+  "CBD0465": {
+    "bed_twt_us": 11.16,
+    "bed_y_px": 771.0
+  }
+}
+```
+
+Overrides persist across sessions. Normal `echoes.py` runs (without `--review`) automatically load and apply any existing overrides.
 
 ---
 

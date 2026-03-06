@@ -45,4 +45,15 @@ Phase 5  validate_flight.py ──→  BEDMAP1 comparison
 
 All values validated against Neal 1977 Fig 1.3a (CBD 0465, F125).
 
+### Current Validation Status
+
+| Flight | Frames | Status |
+| ------ | ------ | ------ |
+| F125 | 258 (203 good) | Phase 5 validated |
+| F126 | 300 (113 good, 37.7% yield) | Phase 5 complete |
+| F127 | ~570 CBDs expected (32 TIFFs) | Processing |
+| F141 | 12 | Phase 3 validated |
+
+**Compatible with macOS and Windows.** All console output uses cp1252-safe ASCII characters.
+
 > A collaboration between **Georgia Tech**, **Stanford University**, and **Colorado School of Mines**.

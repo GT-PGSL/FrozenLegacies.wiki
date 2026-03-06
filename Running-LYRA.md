@@ -59,7 +59,7 @@ python tools/LYRA/echoes.py Data/ascope/raw/125/40_0008400_0008424-reel_begin_en
 | `--method segment` | Structural 7-segment OCR (default) |
 | `--method ncc` | NCC template matching |
 | `--method manual` | Read CBDs from ASTRA picks CSV |
-| `--override 3:434 10:444` | Set anchor CBDs at specific frames; sequential propagation fills between |
+| `--override 3:434 10:444` | Set anchor CBDs at specific frames; sequential propagation fills between. Auto-selects `--method manual` when ASTRA data exists. |
 | `--cbd-start 432` | Bypass OCR entirely; assign $432, 433, 434, \ldots$ |
 
 ---
@@ -80,6 +80,29 @@ python tools/LYRA/echoes.py Data/ascope/raw/125/40_0008400_0008424-reel_begin_en
 
 ---
 
+## Phase 4 Review Mode
+
+After running Phase 4, use review mode to interactively correct false-negative echo detections:
+
+```bash
+# Review bad-status frames (no_bed, weak_bed, no_surface):
+python tools/LYRA/echoes.py 126/2525 --review
+
+# Filter to specific status:
+python tools/LYRA/echoes.py 126/2525 --review --status no_bed
+
+# Show all frames including good:
+python tools/LYRA/echoes.py 126/2525 --review --all
+```
+
+**Keys:** `S` = surface mode, `B` = bed mode, click CRT image = set position, `D` = delete override, `N`/`P` = next/prev, `Q` = save and quit.
+
+After quitting, review mode **automatically re-runs** normal extraction to apply overrides and update `echoes.csv` and diagnostic PNGs. Overrides are saved to `F{FLT}_echo_overrides.json` and persist across sessions.
+
+See [[LYRA Pipeline#review-mode-and-manual-overrides]] for full details.
+
+---
+
 ## Output Directory Structure
 
 All outputs are written to `tools/LYRA/output/F{FLT}/`:
@@ -96,6 +119,8 @@ F125/
 │   └── F125_CBD*_cal.png             # Calibration diagnostic figures
 ├── phase4/
 │   ├── F125_echoes.csv               # Echo extraction results
+│   ├── F125_echo_review.json         # Per-status frame lists for review
+│   ├── F125_echo_overrides.json      # Manual override picks (if any)
 │   └── F125_*_echoes.png             # Two-panel diagnostic figures
 └── validation/
     └── F125_validation.png           # BEDMAP1 comparison figure
@@ -125,6 +150,7 @@ Some frames cannot be reliably calibrated. Record in `F{FLT}_cal_picks.json` wit
 | **Phase 3 blocks with "no ref pick"** | Run `pick_calibration.py`, press **R** on any frame, **Q** to save, then re-run `calibrate.py` |
 | **OCR gives wrong CBDs on F125 77xx TIFFs** | 3-digit CBDs cause the hundreds digit to be dropped. Use `--cbd-start N` or `--method manual` |
 | **Non-canonical TIFF filenames** | LYRA's `ensure_canonical_name()` auto-renames using `*_rename_log*.txt` in the same directory |
+| **UnicodeEncodeError on Windows** | Fixed in v2025-03-05. All LYRA scripts now use ASCII-only console output (cp1252-safe). If running an older version, pull the latest code. |
 
 ---
 
