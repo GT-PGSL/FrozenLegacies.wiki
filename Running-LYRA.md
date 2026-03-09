@@ -24,11 +24,11 @@ python tools/LYRA/run_flight.py 126 --skip-picks
 
 **What the orchestrator does:**
 
-1. **Phase 1** — Runs `detect_frames.py` on all TIFFs $\rightarrow$ prints a CBD table $\rightarrow$ pauses for review
-2. **Phase 2** — Launches `pick_calibration.py --flight {FLT}` for interactive picks (Q = next TIFF, Esc = quit)
-3. **Phase 3** — Runs `calibrate.py` on all TIFFs $\rightarrow$ prints quality table with **GOOD** / **CHECK** flags (CHECK = `x_spacing` deviation $> 15$ px from flight median) $\rightarrow$ offers to fix CHECK TIFFs interactively
-4. **Phase 4** — Runs `echoes.py` on all TIFFs (echo extraction with per-frame gain correction)
-5. **Phase 5** — Runs `validate_flight.py` (multi-dataset validation + crossover analysis) $\rightarrow$ prints flight summary
+1. **Phase 1** - Runs `detect_frames.py` on all TIFFs --> prints a CBD table --> pauses for review
+2. **Phase 2** - Launches `pick_calibration.py --flight {FLT}` for interactive picks (Q = next TIFF, Esc = quit)
+3. **Phase 3** - Runs `calibrate.py` on all TIFFs --> prints quality table with **GOOD** / **CHECK** flags (CHECK = `x_spacing` deviation $> 15$ px from flight median) --> offers to fix CHECK TIFFs interactively
+4. **Phase 4** - Runs `echoes.py` on all TIFFs (echo extraction with per-frame gain correction)
+5. **Phase 5** - Runs `validate_flight.py` (multi-dataset validation + crossover analysis) --> prints flight summary
 
 ---
 
@@ -70,7 +70,7 @@ python tools/LYRA/echoes.py Data/ascope/raw/125/40_0008400_0008424-reel_begin_en
 
 | Key | Action |
 | --- | ------ |
-| **M** | Pick main bang position ($t = 0$) |
+| **M** | Pick main bang position (*t* = 0) |
 | **R** | Pick reference line (known dB level) |
 | **X** | Pick x-grid line (major graticule) |
 | **Y** | Pick y-grid line (major graticule) |
@@ -152,10 +152,10 @@ Some frames cannot be reliably calibrated. Record in `F{FLT}_cal_picks.json` wit
 
 | Criterion | How to identify |
 | --------- | --------------- |
-| **Reel-begin artifact** | First frame of a TIFF; $P_\text{MB} \gg -46$ dB (e.g., $-5$ to $-8$ dB). Film leader before CRT settles. Exclude if $P_\text{MB} > -25$ dB. |
+| **Reel-begin artifact** | First frame of a TIFF; P<sub>MB</sub> >> -46 dB (e.g., $-5$ to $-8$ dB). Film leader before CRT settles. Exclude if P<sub>MB</sub> > -25 dB. |
 | **Tilted graticule** | Graticule lines not parallel in the frame; no reliable grid reference |
 | **CRT window shift** | ~39 px systematic offset in the sub-baseline band; Priority B finds wrong x-grid phase |
-| **Faint/missing trace** | $P_\text{MB}$ far below the cluster median ($-46$ dB); main bang undetectable |
+| **Faint/missing trace** | *P*<sub>MB</sub> far below the cluster median ($-46$ dB); main bang undetectable |
 | **Mid-reel splice** | 2 partial frames detected mid-TIFF; post-splice frames may have MB at noise floor |
 
 ---

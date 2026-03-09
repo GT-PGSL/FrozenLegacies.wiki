@@ -34,7 +34,7 @@ Phase 5  validate_flight.py      echoes.csv + BEDMAP1 ──→ comparison figur
 2. Threshold at 0.90 to find bright inter-frame borders
 3. Identify gaps (runs of bright columns) wider than `min_gap_px`
 4. **Bimodal gap filter:** sort gaps by width (descending), find the largest relative drop (> 50%) between adjacent gap widths, discard all gaps below the cutoff. This separates true inter-frame separators (e.g., ~1025 px) from false intra-frame gaps (e.g., ~92 px from film blemishes). Required for F141.
-5. Keep the widest $N_\text{frames} - 1$ gaps
+5. Keep the widest N<sub>frames</sub> - 1 gaps
 
 ### CBD Assignment
 
@@ -64,18 +64,18 @@ Before Phase 3, the user provides guide clicks on a few frames to anchor the cal
 
 | Key | Pick type | Purpose |
 | --- | --------- | ------- |
-| **M** | Main bang | $x$-position of $t = 0$ (first minimum of transmitted pulse) |
-| **R** | Reference | $y$-position of a known dB line (establishes $y_\text{ref}$ for the TIFF) |
-| **X** | X-grid | $x$-position of one or more major graticule lines |
+| **M** | Main bang | *x*-position of *t* = 0 (first minimum of transmitted pulse) |
+| **R** | Reference | $y$-position of a known dB line (establishes *y*<sub>ref</sub> for the TIFF) |
+| **X** | X-grid | *x*-position of one or more major graticule lines |
 | **Y** | Y-grid | $y$-position of major graticule lines (confirms dB spacing) |
 
 ### How Picks Propagate
 
 Picks from one frame propagate to other frames in the same TIFF:
 
-- **MB position** $\rightarrow$ `tiff_mb_estimate` (median of guided frames with MB > 200 px)
-- **Reference** $\rightarrow$ `tiff_anchor` ($y_\text{ref}$ propagates as constant within TIFF)
-- **$D_\text{anchor}$** $\rightarrow$ $D = x_\text{grid,1} - x_\text{MB}$ (constant per TIFF, propagated to unguided frames)
+- **MB position** --> `tiff_mb_estimate` (median of guided frames with MB > 200 px)
+- **Reference** --> `tiff_anchor` (*y*<sub>ref</sub> propagates as constant within TIFF)
+- ***D*<sub>anchor</sub>** --> `D = x_grid_1 - x_MB` (constant per TIFF, propagated to unguided frames)
 
 ### Frame Exclusion
 
@@ -95,17 +95,17 @@ For each frame, Phase 3 determines three quantities:
 
 | Tier | Strategy | When it fires |
 | ---- | -------- | ------------- |
-| 1 — Guided | Narrow window around guide $x$; threshold crossing 20 dB above baseline; collect **all** local minima $\geq 15$ dB below baseline, pick the one **closest to guide** | Guide pick available |
+| 1 — Guided | Narrow window around guide *x*; threshold crossing 20 dB above baseline; collect **all** local minima $\geq 15$ dB below baseline, pick the one **closest to guide** | Guide pick available |
 | 2 — Guide check | Check $\pm 20$ px around guide for signal $\geq 10$ dB above noise | Stable-MB flights |
 | 3 — First-Dip | Independent unconstrained trace (raw argmin + smooth $\sigma = 5$); scan left-to-right for first sustained dip ($\geq 10$ cols below noise $- 10$ dB) with clean pre-bang ($\leq 15$% of 80 preceding cols below noise $- 8$ dB); return leading edge | Multi-pulse CRT frames (F128) |
 | 4 — Broad fallback | Heavy smooth $\sigma = 20$, left-half argmin | Variable-MB flights (F127) |
-| 5 — Last resort | Use guide $x$ or default 800 px | All tiers above failed |
+| 5 — Last resort | Use guide *x* or default 800 px | All tiers above failed |
 
 Tier 3 was developed for F128 where multiple main-bang pulses appear at ~500 px intervals due to successive radar triggers. It achieves 94.3% accuracy (216/229 within 20 px) on F128 with no regression on F125/F127. The `_tier3_found` flag skips the post-detection sanity check (which uses the constrained trace and would reject faint-trace MBs).
 
-**Sanity check:** $P_\text{MB}$ must be $\geq P_\text{NF} + 10$ dB; if not, revert to guide. When `mb_is_pick` is set (explicit user click), the pick is trusted if there is signal $\geq 3$ dB above noise within $\pm 20$ px.
+**Sanity check:** *P*<sub>MB</sub> must be >= P<sub>NF</sub> + 10 dB; if not, revert to guide. When `mb_is_pick` is set (explicit user click), the pick is trusted if there is signal $\geq 3$ dB above noise within $\pm 20$ px.
 
-> **Physical basis:** The main bang is the **first** peak — the transmitted pulse leaking into the receiver. The second peak (which may be deeper) is T/R switch ringing and occurs *after* $t = 0$. Always pick the first acceptable minimum.
+> **Physical basis:** The main bang is the **first** peak - the transmitted pulse leaking into the receiver. The second peak (which may be deeper) is T/R switch ringing and occurs *after* *t* = 0. Always pick the first acceptable minimum.
 
 ### 2. X-Grid Lines
 
@@ -114,10 +114,10 @@ Tier 3 was developed for F128 where multiple main-bang pulses appear at ~500 px 
 | Priority | Method |
 | -------- | ------ |
 | A | User guide `x_grid` clicks (exact positions) |
-| A2 | $D_\text{anchor}$ propagation: $D = x_\text{grid,1} - x_\text{MB}$ (constant within TIFF) |
-| B | Automated phase search over $x_0 \in [0,\; x_\text{spacing})$, starting at $x = 200$ px |
+| A2 | *D*<sub>anchor</sub> propagation: `D = x_grid_1 - x_MB` (constant within TIFF) |
+| B | Automated phase search over x₀ in [0, x_spacing), starting at $x = 200$ px |
 
-**Quality gate:** If $P_\text{MB} < \widetilde{P}_\text{TIFF} - 8$ dB (where $\widetilde{P}_\text{TIFF}$ is the TIFF-level median), strip $D_\text{anchor}$ and fall back to Priority B. This prevents a corrupted MB from propagating bad x-grid positions to all frames.
+**Quality gate:** If P<sub>MB</sub> < median(P<sub>TIFF</sub>) - 8 dB (where median(P<sub>TIFF</sub>) is the TIFF-level median), strip *D*<sub>anchor</sub> and fall back to Priority B. This prevents a corrupted MB from propagating bad x-grid positions to all frames.
 
 ### 3. Y-Grid Lines and Noise Floor Reference
 
@@ -154,20 +154,20 @@ The CRT echo trace is the dark line on the film. For each column, LYRA finds the
 **Robust mode** (default) prevents film-grain noise from corrupting the trace:
 
 1. Raw argmin per column
-2. **Pre-filter:** replace columns in $[0,\; x_\text{MB} + \text{skip}]$ and near frame edges with noise-floor value
-3. **Coarse Gaussian smooth** ($\sigma = 30$) on pre-filtered trace $\rightarrow$ stable "expected position" per column
+2. **Pre-filter:** replace columns in [0, x<sub>MB</sub> + skip] and near frame edges with noise-floor value
+3. **Coarse Gaussian smooth** ($\sigma = 30$) on pre-filtered trace --> stable "expected position" per column
 4. **Constrained argmin (Pass A):** reject any pixel $> 250$ px from the expected position (catches sporadic film-grain dark pixels far from the real CRT trace)
 5. **Pass B fallback:** If Pass A leaves $> 40$% of the echo region stuck at the noise floor (common in F128 multi-pulse frames where signal starts well above NF immediately after T/R switch), re-run with `trace_gm` (coarse smooth of raw argmin) as the guide instead of NF-clamped guide
 6. **Running median filter** (window = 11 columns): rejects sporadic film artifacts (1--5 columns of anomalous dark pixels from dust, scratches, or emulsion defects) while preserving real echo features (hundreds of columns wide)
-7. **Fine Gaussian smooth** ($\sigma = 5$) on median-filtered trace $\rightarrow$ `trace_y_s` (the magenta line in diagnostic figures)
+7. **Fine Gaussian smooth** ($\sigma = 5$) on median-filtered trace --> `trace_y_s` (the magenta line in diagnostic figures)
 
-> **Important distinction — `trace_y` vs `trace_y_s`:**
+> **Important distinction - `trace_y` vs `trace_y_s`:**
 > - `trace_y` (black line in diagnostics) = raw unconstrained argmin. Used **only** for reading peak power at detected echo positions.
 > - `trace_y_s` (magenta line) = constrained + median-filtered + smoothed trace. Used for **all** envelope metrics: width, peakiness, asymmetry, trailing tail, leading rise.
 
 ### Graticule Masking
 
-Before argmin, all known graticule row positions (computed from $y_\text{ref}$ and dB/px) are masked to 1.0 (max brightness). This prevents the 10 dB major grid lines from being picked as the "darkest pixel" — a critical fix because global TIFF normalization can make graticule lines darker than the actual CRT trace.
+Before argmin, all known graticule row positions (computed from *y*<sub>ref</sub> and dB/px) are masked to 1.0 (max brightness). This prevents the 10 dB major grid lines from being picked as the "darkest pixel" - a critical fix because global TIFF normalization can make graticule lines darker than the actual CRT trace.
 
 ### Signal Extent Detection
 
@@ -182,8 +182,8 @@ $$T = \max\!\Big(12,\;\min\!\big(50,\; 0.25 \times D_\text{peak}\big)\Big)$$
 
 | Condition | Threshold | Behavior |
 | --------- | --------- | -------- |
-| Bright frames ($D_\text{peak} \sim 200$) | 50 | Standard detection |
-| Faint frames ($D_\text{peak} \sim 40$) | 12 | Sensitive to weak CRT traces |
+| Bright frames (D<sub>peak</sub> ~ 200) | 50 | Standard detection |
+| Faint frames (D<sub>peak</sub> ~ 40) | 12 | Sensitive to weak CRT traces |
 | Film grain noise | ~5--6 px/col | Floor of 12 stays safely above |
 
 This adaptive threshold fixed 22 F127 frames where faint CRT traces had silently wrong bed picks.
@@ -194,11 +194,11 @@ This adaptive threshold fixed 22 F127 frames where faint CRT traces had silently
 
 `detect_echoes()` in `lyra.py`:
 
-1. Find all peaks in the smoothed trace after $t_\text{MB} + 2\;\mu$s with prominence $\geq 5$ dB and separation $\geq 80$ px
+1. Find all peaks in the smoothed trace after t<sub>MB</sub> + 2 us with prominence $\geq 5$ dB and separation $\geq 80$ px
 2. Require peaks to be $> 3$ dB above noise floor
 3. **Surface selection:** First peak in the surface window (0 to 8 $\mu$s from MB). If a later peak in the window is $> 15$ dB stronger, promote it (rejects weak T/R ringing artifacts).
 4. **Bed selection:** Scan all peaks at least 1.5 $\mu$s (~126 m minimum ice thickness) after the surface. Each candidate must pass:
-   - **Quiet-gap check:** Between $x_\text{surface} + 1\;\mu$s and the candidate, the trace must return within 12 dB of the noise floor. Rejects surface-echo trailing oscillations.
+   - **Quiet-gap check:** Between x<sub>surface</sub> + 1 us and the candidate, the trace must return within 12 dB of the noise floor. Rejects surface-echo trailing oscillations.
    - **Width check:** The echo must be $\geq 0.2\;\mu$s wide at NF + 10 dB. Rejects narrow film artifacts while accepting thin-ice bed echoes (~0.25 $\mu$s wide in F126).
 5. Among all passing candidates, select the one with the **strongest power**.
 
@@ -224,13 +224,13 @@ Typical prevalence: ~9--11% of frames flagged across F125 and F127.
 | Metric | Definition | Physical interpretation |
 | ------ | ---------- | ---------------------- |
 | `peak_power_dB` | Power at echo peak (raw trace) | Reflection strength |
-| `SNR_dB` | $P_\text{peak} - P_\text{NF}$ | Signal quality |
+| `SNR_dB` | P<sub>peak</sub> - P<sub>NF</sub> | Signal quality |
 | `width_10_us` | Echo width at NF + 10 dB | Specular: narrow; rough: wide |
 | `width_5_us` | Echo width at NF + 5 dB | Includes trailing scattering |
-| `peakiness` | $P_\text{peak,linear}\; /\; \bar{P}_\text{linear}$ | $> 1$: sharp; $\approx 1$: flat |
+| `peakiness` | P<sub>peak,linear</sub> / P<sub>mean,linear</sub> | $> 1$: sharp; $\approx 1$: flat |
 | `asymmetry` | trailing width / leading width (at +10 dB) | $> 1$: trailing tail; $= 1$: symmetric |
-| `trailing_tail_us` | $t_\text{trail,5} - t_\text{trail,10}$ | Subsurface scattering length |
-| `leading_rise_us` | $t_\text{peak} - t_\text{lead,10}$ | Onset steepness |
+| `trailing_tail_us` | t<sub>trail,5</sub> - t<sub>trail,10</sub> | Subsurface scattering length |
+| `leading_rise_us` | t<sub>peak</sub> - t<sub>lead,10</sub> | Onset steepness |
 
 ### Physical Interpretation
 
@@ -242,11 +242,11 @@ Typical prevalence: ~9--11% of frames flagged across F125 and F127.
 
 ### Per-Frame Gain Correction
 
-The main bang is a fixed internal signal (transmitted pulse leakage). Variation in $P_\text{MB}$ across frames reflects system gain changes (attenuator drift, CRT intensity), not geophysical signal. Phase 4 normalizes this:
+The main bang is a fixed internal signal (transmitted pulse leakage). Variation in P<sub>MB</sub> across frames reflects system gain changes (attenuator drift, CRT intensity), not geophysical signal. Phase 4 normalizes this:
 
-1. Compute $\widetilde{P}_\text{MB}$ = flight-wide median MB power
-2. Per-frame correction: $\Delta G = \widetilde{P}_\text{MB} - P_{\text{MB},i}$
-3. Apply to all echo powers: $P_\text{corrected} = P_\text{raw} + \Delta G$
+1. Compute median(P<sub>MB</sub>) = flight-wide median MB power
+2. Per-frame correction: dG = median(P<sub>MB</sub>) - P<sub>MB,i</sub>
+3. Apply to all echo powers: P<sub>corrected</sub> = P<sub>raw</sub> + dG
 
 The weak_bed threshold (5 dB SNR) is applied to corrected SNR. Two additional columns are added to the CSV: `mb_power_dB` and `mb_correction_dB`.
 
@@ -316,7 +316,7 @@ python tools/LYRA/echoes.py 126/2525 --review --all
 
 **Visual feedback:**
 - Algorithmic detections: green triangle (surface), orange triangle (bed)
-- Manual overrides: semi-transparent diamond markers -- magenta (surface), cyan (bed)
+- Manual overrides: semi-transparent diamond markers - magenta (surface), cyan (bed)
 - Diagnostic PNGs show `[M]` annotation next to manual markers
 
 **Override JSON format** (`F{FLT}_echo_overrides.json`):
@@ -355,7 +355,7 @@ This phase runs automatically at the end of `run_flight.py`.
 | Dataset | Type | Source | Match method |
 | ------- | ---- | ------ | ------------ |
 | **ASTRA** | Same-source ($d = 0$) | Manual A-scope picks from same frames | CBD match; ASTRA times corrected $\div 4$ ($\div 2$ error $\times$ $\div 2$ two-way) |
-| **RIGGS** | Independent | `Data/RIGGS/riggs_stations.csv` (Bentley 1984, Table 5). 186 stations, 156 with $h_\text{ice}$ | Nearest good LYRA frame within 50 km (one point per station) |
+| **RIGGS** | Independent | `Data/RIGGS/riggs_stations.csv` (Bentley 1984, Table 5). 186 stations, 156 with *h*<sub>ice</sub> | Nearest good LYRA frame within 50 km (one point per station) |
 | **BEDMAP1 SPRI** | Same-source (circular) | `MISSION_ID = "SPRI_7475"` | Along-track spatial match; **spatial context only**, not for validation |
 
 **RIGGS details:** 34 seismic stations ($\pm 10$ m accuracy, preferred) and 122 radar stations (35 MHz, independent of SPRI 60 MHz). Coordinates parsed from DMS/DM format via `_parse_dms()`. Seismic shown as red squares, radar as orange squares in all figures.
@@ -365,15 +365,15 @@ This phase runs automatically at the end of `run_flight.py`.
 The figure has a dynamic two-row layout:
 
 **Row 1 (always present):**
-- **(a) Along-track $h_\text{ice}$:** LYRA, ASTRA, RIGGS, and BEDMAP1 SPRI ice thickness vs. CBD number
+- **(a) Along-track *h*<sub>ice</sub>:** LYRA, ASTRA, RIGGS, and BEDMAP1 SPRI ice thickness vs. CBD number
 - **(b) Spatial map:** Natural Earth basemap with flight track, LYRA good echoes, RIGGS station markers, BEDMAP1 overlay
 
 **Row 2 (shown when comparison data exists):**
-- **(c) ASTRA scatter:** 1:1 plot of LYRA vs. ASTRA $h_\text{ice}$ (same-frame comparison)
-- **(d) RIGGS crossover:** 1:1 plot of LYRA vs. RIGGS $h_\text{ice}$ (per-station, seismic/radar distinguished)
-- **(e) BEDMAP1 SPRI scatter:** 1:1 plot of LYRA vs. BEDMAP1 SPRI $h_\text{ice}$
+- **(c) ASTRA scatter:** 1:1 plot of LYRA vs. ASTRA *h*<sub>ice</sub> (same-frame comparison)
+- **(d) RIGGS crossover:** 1:1 plot of LYRA vs. RIGGS *h*<sub>ice</sub> (per-station, seismic/radar distinguished)
+- **(e) BEDMAP1 SPRI scatter:** 1:1 plot of LYRA vs. BEDMAP1 SPRI *h*<sub>ice</sub>
 
-Each scatter panel shows: $n$, bias, RMSE, $|\text{diff}|_{50}$ (median absolute difference), and $r$ (Pearson correlation). Bias convention: $\text{diff} = h_\text{LYRA} - h_\text{ref}$ (positive = LYRA thicker).
+Each scatter panel shows: $n$, bias, RMSE, |diff|₅₀ (median absolute difference), and $r$ (Pearson correlation). Bias convention: diff = h<sub>LYRA</sub> - h<sub>ref</sub> (positive = LYRA thicker).
 
 ### RIGGS Crossover Analysis
 
@@ -381,7 +381,7 @@ Each scatter panel shows: $n$, bias, RMSE, $|\text{diff}|_{50}$ (median absolute
 
 1. Load RIGGS stations and LYRA good echoes; project both to polar stereographic (EPSG:3031)
 2. For each RIGGS station within the match radius (default 50 km), find the single nearest LYRA good-echo frame
-3. Return a DataFrame: station name, source (seismic/radar), $h_\text{RIGGS}$, $h_\text{LYRA}$, distance (m), CBD, lat, lon
+3. Return a DataFrame: station name, source (seismic/radar), *h*<sub>RIGGS</sub>, *h*<sub>LYRA</sub>, distance (m), CBD, lat, lon
 
 This avoids the along-track visualization problem where sparse RIGGS stations are hard to interpret against a dense LYRA trace.
 
@@ -399,10 +399,10 @@ Output: `tools/LYRA/output/RIGGS_stations_map.png`
 
 ### Output
 
-- `F{FLT}_validation.png` -- two-row comparison figure
-- `F{FLT}_validation.json` -- per-dataset comparison stats, RIGGS crossover details
-- `RIGGS_stations_map.png` -- standalone station map (via `--riggs-map`)
+- `F{FLT}_validation.png` - two-row comparison figure
+- `F{FLT}_validation.json` - per-dataset comparison stats, RIGGS crossover details
+- `RIGGS_stations_map.png` - standalone station map (via `--riggs-map`)
 
 ---
 
-*Next: [[Radar Equation and Reflectivity]] -- deriving $R_0$ from the A-scope*
+*Next: [[Radar Equation and Reflectivity]] - deriving R₀ from the A-scope*

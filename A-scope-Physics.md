@@ -22,22 +22,22 @@ Reading left to right within one frame:
 | Pixel range | Feature | Notes |
 | ----------- | ------- | ----- |
 | ~200 px | Inter-frame border | Bright vertical stripe separating frames |
-| ~490--520 px | PRF timing pulse | Triggers the oscilloscope sweep; **not** $t = 0$ |
+| ~490--520 px | PRF timing pulse | Triggers the oscilloscope sweep; **not** *t* = 0 |
 | ~630--650 px | T/R switch transient | System artifact; **not** the main bang |
-| ~720--830 px | **Main bang** | Transmitted pulse leaking into receiver. First local minimum = correct pick $\rightarrow$ defines $t = 0$ |
+| ~720--830 px | **Main bang** | Transmitted pulse leaking into receiver. First local minimum = correct pick --> defines *t* = 0 |
 | > 830 px | Echoes | Surface echo, then bed echo (further right = deeper) |
 
-> **Key rule:** $t = 0$ for all travel times is the **main bang position**, not the first graticule line.
+> **Key rule:** *t* = 0 for all travel times is the **main bang position**, not the first graticule line.
 
-The second local minimum after the main bang is T/R switch ringing — it may be deeper than the main bang but should be ignored.
+The second local minimum after the main bang is T/R switch ringing - it may be deeper than the main bang but should be ignored.
 
 ### 1.3 Pixel Conventions
 
-- **X increases to the right** — increasing time / depth
-- **Y increases downward** — decreasing power
+- **X increases to the right** - increasing time / depth
+- **Y increases downward** - decreasing power
   - Higher on the image = stronger signal
   - Lower on the image = weaker signal (closer to noise floor)
-- The CRT trace appears as a **dark line on a lighter background** (phosphor $\rightarrow$ film $\rightarrow$ scan inversion)
+- The CRT trace appears as a **dark line on a lighter background** (phosphor --> film --> scan inversion)
 
 ---
 
@@ -47,19 +47,19 @@ From Neal (1977), Table 1.1:
 
 | Parameter | Symbol | Value |
 | --------- | ------ | ----- |
-| Center frequency | $f$ | 60 MHz ($\lambda = 5$ m) |
-| Transmit power | $P_T$ | 1 kW = 60 dBm |
-| Pulse width | $\tau$ | 125 ns $\rightarrow$ 14 MHz receiver bandwidth |
-| Antenna gain (raw) | $G$ | 12 dB |
+| Center frequency | *f* | 60 MHz ($\lambda = 5$ m) |
+| Transmit power | P_T | 1 kW = 60 dBm |
+| Pulse width | tau | 125 ns --> 14 MHz receiver bandwidth |
+| Antenna gain (raw) | *G* | 12 dB |
 | Cable loss | | 1 dB |
 | T/R switch loss | | 0.3 dB |
-| **Effective gain (one-way)** | $G_\text{eff}$ | **10.7 dB** = 12 - 1 - 0.3 |
-| In-flight attenuator | $A_\text{att}$ | Variable: 20, 30, or 40 dB (40 dB confirmed for F125) |
+| **Effective gain (one-way)** | *G*<sub>eff</sub> | **10.7 dB** = 12 - 1 - 0.3 |
+| In-flight attenuator | *A*<sub>att</sub> | Variable: 20, 30, or 40 dB (40 dB confirmed for F125) |
 | Minimum detectable signal | MDS | $-101$ dBm at 14 MHz BW |
 | Dynamic range | | 70 dB (noise floor to main bang) |
-| Speed in air | $c_\text{air}$ | 300 m/$\mu$s |
-| Speed in ice | $c_\text{ice}$ | 168 m/$\mu$s (Millar 1981) |
-| Refractive index of ice | $n_\text{ice}$ | 1.78 |
+| Speed in air | *c*<sub>air</sub> | 300 m/us |
+| Speed in ice | *c*<sub>ice</sub> | 168 m/us (Millar 1981) |
+| Refractive index of ice | *n*<sub>ice</sub> | 1.78 |
 
 ---
 
@@ -71,11 +71,11 @@ The oscilloscope CRT has a calibrated **graticule** overlaid on the phosphor scr
 
 | Axis | Major division | Pixel spacing | Physical value |
 | ---- | -------------- | ------------- | -------------- |
-| X (time) | 1 major | ~205 px | 1.5 $\mu$s two-way travel time |
-| X (time) | 1 minor | ~41 px | 0.3 $\mu$s (4 minor ticks per major) |
+| X (time) | 1 major | ~205 px | 1.5 us two-way travel time |
+| X (time) | 1 minor | ~41 px | 0.3 us (4 minor ticks per major) |
 | Y (power) | 1 major | ~205 px | 10 dB received power |
 
-> **ASTRA calibration error:** ASTRA assumed 3.0 $\mu$s/major division. The correct value is **1.5 $\mu$s/major**. All ASTRA travel times are therefore **2$\times$ too large**. Never use ASTRA geometry — use LYRA only.
+> **ASTRA calibration error:** ASTRA assumed 3.0 us/major division. The correct value is **1.5 us/major**. All ASTRA travel times are therefore **2$\times$ too large**. Never use ASTRA geometry - use LYRA only.
 
 ### 3.2 Calibration Constants (LYRA defaults)
 
@@ -93,7 +93,7 @@ Y_DISP_HI  = 1700            # bottom of usable CRT display region (px)
 
 The defaults above are tuned to F125. Other flights have different oscilloscope settings. LYRA Phase 3 (`calibrate.py`) measures these per-frame from user guide picks and graticule detection.
 
-| Flight | dB/px | $y$-spacing (px) | $x$-spacing (px) | $D_\text{anchor}$ (px) | $y_\text{ref}$ (px) | MB position (px) |
+| Flight | dB/px | $y$-spacing (px) | *x*-spacing (px) | *D*<sub>anchor</sub> (px) | *y*<sub>ref</sub> (px) | MB position (px) |
 | ------ | ----- | ----------------- | ----------------- | ----------------------- | -------------------- | ---------------- |
 | F125 | 0.04762 | 210 | 202--209 | 485 | 1517--1521 | ~800 |
 | F127 | 0.04988 | 200.5 | ~205 | 375 | ~1512 | ~800 (variable: 254--1140) |
@@ -101,7 +101,7 @@ The defaults above are tuned to F125. Other flights have different oscilloscope 
 
 **Key points:**
 
-- $D_\text{anchor}$ = distance from main bang to first x-grid line (constant within a TIFF). Physically justified because the oscilloscope sweep is time-locked to the radar transmit pulse.
+- *D*<sub>anchor</sub> = distance from main bang to first x-grid line (constant within a TIFF). Physically justified because the oscilloscope sweep is time-locked to the radar transmit pulse.
 - **F127:** MB position is highly variable (254--1140 px) due to inconsistent oscilloscope trigger timing. LYRA handles this with a multi-tier MB detection algorithm.
 - **F141:** MB at ~540 px (not 800) because the oscilloscope was set up differently. LYRA's `tiff_mb_estimate` handles cross-flight portability.
 
@@ -144,7 +144,7 @@ The noise floor (~$-60$ dB) maps to the MDS ($-101$ dBm) plus the attenuator set
 
 ### 5.1 Two-Way Travel Time
 
-All times are measured from the **main bang** position ($t = 0$), not from the left edge of the frame:
+All times are measured from the **main bang** position (*t* = 0), not from the left edge of the frame:
 
 $$\text{TWT} = (x_\text{echo} - x_\text{MB}) \cdot \frac{\mu\text{s}}{\text{px}}$$
 
@@ -156,7 +156,7 @@ $$h_\text{ice} = \frac{\text{TWT}_\text{bed} - \text{TWT}_\text{surface}}{2} \cd
 
 $$h_\text{eff} = h_\text{air} + \frac{h_\text{ice}}{n_\text{ice}}$$
 
-Where $c_\text{air} = 300$ m/$\mu$s, $c_\text{ice} = 168$ m/$\mu$s, $n_\text{ice} = 1.78$.
+Where c<sub>air</sub> = 300 m/us, c<sub>ice</sub> = 168 m/us, n<sub>ice</sub> = 1.78.
 
 ---
 
@@ -164,16 +164,16 @@ Where $c_\text{air} = 300$ m/$\mu$s, $c_\text{ice} = 168$ m/$\mu$s, $n_\text{ice
 
 Frame 8 of F125 TIFF `40_0008400_0008424`, validated against **Neal (1977) Fig 1.3a**. Use as ground truth for testing any algorithm changes.
 
-| Echo | Frame $x$ (px) | Frame $y$ (px) | Power (dB) | TWT ($\mu$s) | Physical |
+| Echo | Frame *x* (px) | Frame $y$ (px) | Power (dB) | TWT (us) | Physical |
 | ---- | --------------- | --------------- | ---------- | ------------ | -------- |
-| Surface | 1579 | 568 | $-14.2$ | 5.69 | $h_\text{air} = 853$ m |
-| Bed | 2329 | 771 | $-24.1$ | 11.16 | $h_\text{ice} = 460$ m |
+| Surface | 1579 | 568 | -14.2 | 5.69 | *h*<sub>air</sub> = 853 m |
+| Bed | 2329 | 771 | -24.1 | 11.16 | *h*<sub>ice</sub> = 460 m |
 
-- Noise floor: $-60.0$ dB ($y_\text{ref} = 1507$ px)
+- Noise floor: -60.0 dB (y<sub>ref</sub> = 1507 px)
 - Surface SNR: $+45.8$ dB
 - Bed SNR: $+35.9$ dB (Neal annotation: ~40 dB)
-- MB-to-bed TWT: 11.16 $\mu$s (Neal annotation: ~10 $\mu$s; +12% within hand-drawn annotation uncertainty)
+- MB-to-bed TWT: 11.16 us (Neal annotation: ~10 us; +12% within hand-drawn annotation uncertainty)
 
 ---
 
-*Next: [[LYRA Pipeline]] — five-phase processing algorithms*
+*Next: [[LYRA Pipeline]] - five-phase processing algorithms*

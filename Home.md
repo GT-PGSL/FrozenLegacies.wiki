@@ -1,8 +1,8 @@
-# Frozen Legacies — Reference Wiki
+# Frozen Legacies - Reference Wiki
 
 **Investigating 50 years of change beneath the Ross Ice Shelf** using archival 60 MHz airborne radar from the 1974--75 SPRI/TUD/NSF Antarctic surveys.
 
-This wiki documents the physics, calibration, and algorithms behind the **LYRA** (Layered-echo Yield from Radiometric Archives) pipeline — a fully algorithmic A-scope waveform extraction system that replaces manual digitization with reproducible, calibrated measurements from raw TIFF scans of oscilloscope film.
+This wiki documents the physics, calibration, and algorithms behind the **LYRA** (Layered-echo Yield from Radiometric Archives) pipeline - a fully algorithmic A-scope waveform extraction system that replaces manual digitization with reproducible, calibrated measurements from raw TIFF scans of oscilloscope film.
 
 ---
 
@@ -52,7 +52,7 @@ All values validated against Neal 1977 Fig 1.3a (CBD 0465, F125).
 | F125 | 5 | 258 (203 good) | Phase 5 validated |
 | F126 | 25 | 300 (113 good, 37.7% yield) | Phase 5 complete |
 | F127 | 32 | ~570 CBDs expected | Queued |
-| F128 | 82 | ~1126 frames | Phase 1 complete |
+| F128 | 82 | 979 (658 good, 67.2% yield) | Phase 5 complete |
 | F141 | 1 | 12 | Phase 3 validated |
 
 **Compatible with macOS and Windows.** All console output uses cp1252-safe ASCII characters.
