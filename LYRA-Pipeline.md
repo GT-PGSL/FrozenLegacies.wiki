@@ -125,7 +125,7 @@ Derived from user guide picks + graticule detection.
 
 ### Sig-Start MB Guide
 
-For flights with shifting film frame boundaries (F128), `calibrate.py` uses the CRT sweep start position (`sig_start` from `detect_signal_extent()`) to derive per-frame MB estimates. The key insight: $D_\text{MB} = x_\text{MB} - x_\text{sig\_start}$ is constant within a TIFF even when frame boundaries shift, because the oscilloscope timing is independent of film advance. Outlier `sig_start` values ($> 50$ px from median) fall back to `tiff_mb_estimate`.
+For flights with shifting film frame boundaries (F128), `calibrate.py` uses the CRT sweep start position (`sig_start` from `detect_signal_extent()`) to derive per-frame MB estimates. The key insight: `D_mb = mb_x - sig_start` is constant within a TIFF even when frame boundaries shift, because the oscilloscope timing is independent of film advance. Outlier `sig_start` values (> 50 px from median) fall back to `tiff_mb_estimate`.
 
 Priority order for MB guide: per-frame user pick > sig-start estimate > tiff_mb_estimate.
 
