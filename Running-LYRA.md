@@ -26,9 +26,9 @@ python tools/LYRA/run_flight.py 126 --skip-picks
 
 1. **Phase 1** — Runs `detect_frames.py` on all TIFFs $\rightarrow$ prints a CBD table $\rightarrow$ pauses for review
 2. **Phase 2** — Launches `pick_calibration.py --flight {FLT}` for interactive picks (Q = next TIFF, Esc = quit)
-3. **Phase 3** — Runs `calibrate.py` on all TIFFs $\rightarrow$ prints quality table with **GOOD** / **CHECK** flags $\rightarrow$ offers to fix CHECK TIFFs interactively
-4. **Phase 4** — Runs `echoes.py` on all TIFFs (echo extraction)
-5. **Phase 5** — Runs `validate_flight.py` (BEDMAP1 validation) $\rightarrow$ prints flight summary
+3. **Phase 3** — Runs `calibrate.py` on all TIFFs $\rightarrow$ prints quality table with **GOOD** / **CHECK** flags (CHECK = `x_spacing` deviation $> 15$ px from flight median) $\rightarrow$ offers to fix CHECK TIFFs interactively
+4. **Phase 4** — Runs `echoes.py` on all TIFFs (echo extraction with per-frame gain correction)
+5. **Phase 5** — Runs `validate_flight.py` (multi-dataset validation + crossover analysis) $\rightarrow$ prints flight summary
 
 ---
 
@@ -57,7 +57,9 @@ python tools/LYRA/echoes.py Data/ascope/raw/125/40_0008400_0008424-reel_begin_en
 | Option | Description |
 | ------ | ----------- |
 | `--method segment` | Structural 7-segment OCR (default) |
-| `--method ncc` | NCC template matching |
+| `--method ml` | RandomForest classifier (87.2% accuracy, higher anchor rate than segment) |
+| `--method ensemble` | Runs both segment + ML; picks method with more sequential anchors per TIFF |
+| `--method ncc` | NCC template matching (older, 79% accuracy) |
 | `--method manual` | Read CBDs from ASTRA picks CSV |
 | `--override 3:434 10:444` | Set anchor CBDs at specific frames; sequential propagation fills between. Auto-selects `--method manual` when ASTRA data exists. |
 | `--cbd-start 432` | Bypass OCR entirely; assign $432, 433, 434, \ldots$ |
@@ -103,6 +105,20 @@ See [[LYRA Pipeline#review-mode-and-manual-overrides]] for full details.
 
 ---
 
+## Phase 5 Options
+
+```bash
+# Standard validation (generates figure + JSON report):
+python tools/LYRA/validate_flight.py 125
+
+# Generate standalone RIGGS station map (no flight number needed):
+python tools/LYRA/validate_flight.py --riggs-map
+```
+
+The validation figure includes ASTRA, RIGGS crossover, and BEDMAP1 SPRI scatter panels when comparison data is available. See [[LYRA Pipeline#phase-5-validation]] for full details.
+
+---
+
 ## Output Directory Structure
 
 All outputs are written to `tools/LYRA/output/F{FLT}/`:
@@ -113,9 +129,10 @@ F125/
 │   ├── F125_frame_index.csv          # Frame boundaries + CBDs
 │   ├── F125_cal_picks.json           # User guide picks
 │   ├── F125_*_contact.png            # Contact sheet overview
-│   └── F125_*_ocr_diag.png           # OCR diagnostic figure
+│   └── ocr_diag/                     # OCR diagnostic figures (per-TIFF)
 ├── phase3/
 │   ├── F125_cal.csv                  # Per-frame calibration
+│   ├── F125_cal_review.json          # Quality flags (CHECK TIFFs)
 │   └── F125_CBD*_cal.png             # Calibration diagnostic figures
 ├── phase4/
 │   ├── F125_echoes.csv               # Echo extraction results
@@ -123,7 +140,8 @@ F125/
 │   ├── F125_echo_overrides.json      # Manual override picks (if any)
 │   └── F125_*_echoes.png             # Two-panel diagnostic figures
 └── validation/
-    └── F125_validation.png           # BEDMAP1 comparison figure
+    ├── F125_validation.png           # Two-row validation figure
+    └── F125_validation.json          # Comparison statistics
 ```
 
 ---

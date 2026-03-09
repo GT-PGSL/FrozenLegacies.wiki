@@ -40,19 +40,20 @@ Phase 1  detect_frames.py ──→  frame_index.csv
 Phase 2  pick_calibration.py ──→  cal_picks.json
 Phase 3  calibrate.py ──→  cal.csv
 Phase 4  echoes.py ──→  echoes.csv + diagnostic figures
-Phase 5  validate_flight.py ──→  BEDMAP1 comparison
+Phase 5  validate_flight.py ──→  validation figure + crossover analysis
 ```
 
 All values validated against Neal 1977 Fig 1.3a (CBD 0465, F125).
 
 ### Current Validation Status
 
-| Flight | Frames | Status |
-| ------ | ------ | ------ |
-| F125 | 258 (203 good) | Phase 5 validated |
-| F126 | 300 (113 good, 37.7% yield) | Phase 5 complete |
-| F127 | ~570 CBDs expected (32 TIFFs) | Processing |
-| F141 | 12 | Phase 3 validated |
+| Flight | TIFFs | Frames | Status |
+| ------ | ----- | ------ | ------ |
+| F125 | 5 | 258 (203 good) | Phase 5 validated |
+| F126 | 25 | 300 (113 good, 37.7% yield) | Phase 5 complete |
+| F127 | 32 | ~570 CBDs expected | Queued |
+| F128 | 82 | ~1126 frames | Phase 1 complete |
+| F141 | 1 | 12 | Phase 3 validated |
 
 **Compatible with macOS and Windows.** All console output uses cp1252-safe ASCII characters.
 
