@@ -102,8 +102,8 @@ The defaults above are tuned to F125. Other flights have different oscilloscope 
 **Key points:**
 
 - *D*<sub>anchor</sub> = distance from main bang to first x-grid line (constant within a TIFF). Physically justified because the oscilloscope sweep is time-locked to the radar transmit pulse.
-- **F127:** MB position is highly variable (254--1140 px) due to inconsistent oscilloscope trigger timing. LYRA handles this with a multi-tier MB detection algorithm.
-- **F141:** MB at ~540 px (not 800) because the oscilloscope was set up differently. LYRA's `tiff_mb_estimate` handles cross-flight portability.
+- **F127:** MB position is highly variable (254--1140 px) due to inconsistent oscilloscope trigger timing. Addressed by the multi-tier MB detection algorithm in Phase 3.
+- **F141:** MB at ~540 px (not 800) because the oscilloscope was set up differently. The per-TIFF `tiff_mb_estimate` accommodates this without manual adjustment.
 
 ---
 

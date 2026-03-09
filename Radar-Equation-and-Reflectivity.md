@@ -6,7 +6,7 @@
 
 ## 1. Geometric Spreading: Why 20log₁₀, not 40log₁₀
 
-The radar equation relates received power P_R to the basal reflection coefficient R₀. The key question is how signal power decreases with range.
+The radar equation relates received power P_R to the basal reflection coefficient R₀. The choice of spreading model depends on the scattering regime.
 
 | Scattering regime | Power falloff | Spreading term | When to use |
 | ----------------- | ------------- | -------------- | ----------- |
@@ -23,7 +23,7 @@ $$r_F = \sqrt{\frac{5 \times 1111}{2}} = 53 \text{ m}$$
 
 Over the flat Ross Ice Shelf, the ice--bed interface is smooth at this scale => **specular reflection** => use 20log₁₀.
 
-This is confirmed independently by Neal (1979) and Millar (1981). Using 40log₁₀ would systematically overestimate spreading loss and produce R₀ values that are too high.
+Confirmed independently by Neal (1979) and Millar (1981). Using 40log₁₀ would systematically overestimate spreading loss and produce R₀ values that are too high.
 
 <img width="1376" height="500" alt="diagram_3" src="https://github.com/user-attachments/assets/be053251-df95-40e3-ba46-8ec57c7d6307" />
 
@@ -58,7 +58,7 @@ where:
 - G<sub>linear</sub> = 10^(G<sub>eff</sub>/10) = 10^(10.7/10) = 11.75 (one-way effective gain as linear ratio)
 - *h*<sub>eff</sub> = *h*<sub>air</sub> + *h*<sub>ice</sub>/n<sub>ice</sub> (effective one-way propagation path)
 
-> **Note:** G<sub>eff</sub> = 10.7 dB is the effective one-way antenna gain. The same antenna is used for transmit and receive, so both $G$ factors are captured by $G^2$ in the power equation, which becomes $2G$ in the dB-domain spreading term.
+G<sub>eff</sub> = 10.7 dB is the effective one-way antenna gain. The same antenna is used for transmit and receive, so both $G$ factors are captured by $G^2$ in the power equation, which becomes $2G$ in the dB-domain spreading term.
 
 Numerically:
 
@@ -105,7 +105,7 @@ $$L_\text{diel} = 2 \times 1.5 \times 4.6 = 13.8 \text{ dB}$$
 
 $$\boxed{R_{0,\text{corrected}} = -31.6 + 13.8 = -17.8 \text{ dB}}$$
 
-This is consistent with the ASTRA survey-wide F125 mean of $-18.1$ dB. Values well below the seawater reference ($-0.77$ dB) indicate dielectric attenuation from saline or marine ice at the base of the Ross Ice Shelf.
+Consistent with the ASTRA survey-wide F125 mean of $-18.1$ dB. Values well below the seawater reference ($-0.77$ dB) indicate dielectric attenuation from saline or marine ice at the base of the Ross Ice Shelf.
 
 <img width="1376" height="450" alt="diagram_4" src="https://github.com/user-attachments/assets/f8ba2512-3462-412e-9533-ce8641c1f89b" />
 
@@ -185,10 +185,7 @@ $$h_\text{eff} = h_\text{air} + \frac{h_\text{ice}}{n_\text{ice}}$$
 
 ### Why Not Use a Separate Altimeter?
 
-The SPRI aircraft had radar and barometric altimeters, but:
-1. Those records are not digitized or paired to individual A-scope frames
-2. The A-scope surface echo provides altitude at the exact moment of each pulse - no interpolation needed
-3. Over ice shelves, surface elevation varies slowly, so per-pulse TWT is the most direct and reliable source
+The SPRI aircraft had radar and barometric altimeters, but those records are not digitized or paired to individual A-scope frames. The A-scope surface echo gives altitude at the exact moment of each pulse without interpolation, and over ice shelves surface elevation varies slowly enough that per-pulse TWT is the most direct source.
 
 ---
 

@@ -1,12 +1,12 @@
 # LYRA Pipeline
 
-> Five-phase processing pipeline: frame detection, calibration picks, grid calibration, echo extraction, and validation. Each phase reads the outputs of the previous phase.
+> Five-phase processing pipeline: frame detection, calibration picks, grid calibration, echo extraction, and validation.
 
 ---
 
 ## Pipeline Overview
 
-The recommended way to run the full pipeline is with `run_flight.py`, which orchestrates all five phases for an entire flight (see [[Running LYRA]]).
+For a full flight, use `run_flight.py` (see [[Running LYRA]]).
 
 ```
 Phase 1  detect_frames.py        raw TIFF ──→ frame_index.csv
@@ -50,9 +50,9 @@ The `--method` flag controls how CBD numbers are read:
 | `--override FR:CBD` | Set anchor CBDs at specific frames; sequential propagation fills between anchors |
 | `--cbd-start N` | Bypass all OCR; assign $N, N+1, N+2, \ldots$ |
 
-After raw OCR, `apply_sequential_constraint()` enforces monotonic CBD ordering and corrects isolated misreads. The constraint accepts optional per-frame confidence scores (from ML); anchors below 0.3 confidence are excluded and agreement scores are weighted by confidence.
+After raw OCR, `apply_sequential_constraint()` enforces monotonic CBD ordering and corrects isolated misreads. When ML confidence scores are available, anchors below 0.3 confidence are excluded and agreement scores are weighted accordingly.
 
-> **Note:** TIFF filenames contain **reel positions** (e.g., `47_0004850_0004874`), not CBD numbers. The CBD-to-reel mapping is flight-specific and sometimes non-monotonic.
+TIFF filenames contain **reel positions** (e.g., `47_0004850_0004874`), not CBD numbers. The CBD-to-reel mapping is flight-specific and sometimes non-monotonic.
 
 ---
 
@@ -101,11 +101,11 @@ For each frame, Phase 3 determines three quantities:
 | 4 — Broad fallback | Heavy smooth $\sigma = 20$, left-half argmin | Variable-MB flights (F127) |
 | 5 — Last resort | Use guide *x* or default 800 px | All tiers above failed |
 
-Tier 3 was developed for F128 where multiple main-bang pulses appear at ~500 px intervals due to successive radar triggers. It achieves 94.3% accuracy (216/229 within 20 px) on F128 with no regression on F125/F127. The `_tier3_found` flag skips the post-detection sanity check (which uses the constrained trace and would reject faint-trace MBs).
+Tier 3 targets F128's multi-pulse CRT frames, where successive radar triggers produce main-bang pulses at ~500 px intervals. Accuracy on F128: 94.3% (216/229 within 20 px), no regression on F125/F127. The `_tier3_found` flag skips the post-detection sanity check, which uses the constrained trace and would reject faint-trace MBs.
 
 **Sanity check:** *P*<sub>MB</sub> must be >= P<sub>NF</sub> + 10 dB; if not, revert to guide. When `mb_is_pick` is set (explicit user click), the pick is trusted if there is signal $\geq 3$ dB above noise within $\pm 20$ px.
 
-> **Physical basis:** The main bang is the **first** peak - the transmitted pulse leaking into the receiver. The second peak (which may be deeper) is T/R switch ringing and occurs *after* *t* = 0. Always pick the first acceptable minimum.
+The main bang is the **first** peak (transmitted pulse leaking into the receiver). The second peak, which may be deeper, is T/R switch ringing and occurs *after* *t* = 0. Always pick the first acceptable minimum.
 
 ### 2. X-Grid Lines
 
@@ -117,7 +117,7 @@ Tier 3 was developed for F128 where multiple main-bang pulses appear at ~500 px 
 | A2 | *D*<sub>anchor</sub> propagation: `D = x_grid_1 - x_MB` (constant within TIFF) |
 | B | Automated phase search over x₀ in [0, x_spacing), starting at $x = 200$ px |
 
-**Quality gate:** If P<sub>MB</sub> < median(P<sub>TIFF</sub>) - 8 dB (where median(P<sub>TIFF</sub>) is the TIFF-level median), strip *D*<sub>anchor</sub> and fall back to Priority B. This prevents a corrupted MB from propagating bad x-grid positions to all frames.
+**Quality gate:** If P<sub>MB</sub> < median(P<sub>TIFF</sub>) - 8 dB, strip *D*<sub>anchor</sub> and fall back to Priority B. Without this gate, a corrupted MB would propagate bad x-grid positions to all frames in the TIFF.
 
 ### 3. Y-Grid Lines and Noise Floor Reference
 
@@ -125,7 +125,7 @@ Derived from user guide picks + graticule detection.
 
 ### Sig-Start MB Guide
 
-For flights with shifting film frame boundaries (F128), `calibrate.py` uses the CRT sweep start position (`sig_start` from `detect_signal_extent()`) to derive per-frame MB estimates. The key insight: `D_mb = mb_x - sig_start` is constant within a TIFF even when frame boundaries shift, because the oscilloscope timing is independent of film advance. Outlier `sig_start` values (> 50 px from median) fall back to `tiff_mb_estimate`.
+For flights with shifting film frame boundaries (F128), `calibrate.py` uses the CRT sweep start position (`sig_start` from `detect_signal_extent()`) to derive per-frame MB estimates. Because oscilloscope timing is independent of film advance, `D_mb = mb_x - sig_start` is constant within a TIFF even when frame boundaries shift. Outlier `sig_start` values (> 50 px from median) fall back to `tiff_mb_estimate`.
 
 Priority order for MB guide: per-frame user pick > sig-start estimate > tiff_mb_estimate.
 
@@ -161,9 +161,7 @@ The CRT echo trace is the dark line on the film. For each column, LYRA finds the
 6. **Running median filter** (window = 11 columns): rejects sporadic film artifacts (1--5 columns of anomalous dark pixels from dust, scratches, or emulsion defects) while preserving real echo features (hundreds of columns wide)
 7. **Fine Gaussian smooth** ($\sigma = 5$) on median-filtered trace --> `trace_y_s` (the magenta line in diagnostic figures)
 
-> **Important distinction - `trace_y` vs `trace_y_s`:**
-> - `trace_y` (black line in diagnostics) = raw unconstrained argmin. Used **only** for reading peak power at detected echo positions.
-> - `trace_y_s` (magenta line) = constrained + median-filtered + smoothed trace. Used for **all** envelope metrics: width, peakiness, asymmetry, trailing tail, leading rise.
+**`trace_y` vs `trace_y_s`:** `trace_y` (black line in diagnostics) is the raw unconstrained argmin, used only for reading peak power at detected echo positions. `trace_y_s` (magenta line) is the constrained + median-filtered + smoothed trace, used for all envelope metrics: width, peakiness, asymmetry, trailing tail, leading rise.
 
 ### Graticule Masking
 
@@ -186,9 +184,9 @@ $$T = \max\!\Big(12,\;\min\!\big(50,\; 0.25 \times D_\text{peak}\big)\Big)$$
 | Faint frames (D<sub>peak</sub> ~ 40) | 12 | Sensitive to weak CRT traces |
 | Film grain noise | ~5--6 px/col | Floor of 12 stays safely above |
 
-This adaptive threshold fixed 22 F127 frames where faint CRT traces had silently wrong bed picks.
+The adaptive threshold recovered 22 F127 frames where faint CRT traces had silently wrong bed picks.
 
-**Local-normalization fallback:** If the standard thresholding produces a suspiciously narrow signal extent ($< 500$ px), the function re-tries with per-band local normalization that stretches contrast so faint CRT traces (e.g., F128) cross the binary threshold. This never activates for strong-trace flights (F125, F127).
+**Local-normalization fallback:** If the standard thresholding produces a signal extent $< 500$ px, the function re-tries with per-band local normalization that stretches contrast so faint CRT traces (e.g., F128) cross the binary threshold. Only relevant for weak-signal flights; strong-trace flights (F125, F127) never trigger it.
 
 ### Echo Detection
 
@@ -208,14 +206,9 @@ This adaptive threshold fixed 22 F127 frames where faint CRT traces had silently
 
 ### Bed Envelope Artifact Flag
 
-Film artifacts occasionally create spurious dark pixels within the bed echo envelope region. LYRA detects this by comparing the constrained trace (before median filtering) to the median-filtered trace. If the median filter changed any column by $> 10$ dB within the bed echo envelope, the frame is flagged:
+Film artifacts occasionally create spurious dark pixels within the bed echo envelope. The detection compares the constrained trace (before median filtering) to the median-filtered trace. If any column changed by $> 10$ dB within the bed echo envelope, the frame is flagged `bed_envelope_suspect = True` with `artifact_max_dB` recording the largest discrepancy.
 
-- `bed_envelope_suspect = True`
-- `artifact_max_dB` = largest discrepancy (dB)
-
-**How it works:** The running median replaces each column's value with the median of its 11-column neighborhood. Genuine echoes are unchanged (neighbors agree), but a film artifact (random dark pixel) gets outvoted by its 10 neighbors. The displacement reveals the artifact.
-
-Typical prevalence: ~9--11% of frames flagged across F125 and F127.
+Typical prevalence: ~9--11% of frames across F125 and F127.
 
 ### Waveform Shape Metrics
 
@@ -242,7 +235,7 @@ Typical prevalence: ~9--11% of frames flagged across F125 and F127.
 
 ### Per-Frame Gain Correction
 
-The main bang is a fixed internal signal (transmitted pulse leakage). Variation in P<sub>MB</sub> across frames reflects system gain changes (attenuator drift, CRT intensity), not geophysical signal. Phase 4 normalizes this:
+The main bang is a fixed internal signal (transmitted pulse leakage), so variation in P<sub>MB</sub> across frames reflects system gain changes (attenuator drift, CRT intensity), not geophysical signal. Phase 4 corrects for this:
 
 1. Compute median(P<sub>MB</sub>) = flight-wide median MB power
 2. Per-frame correction: dG = median(P<sub>MB</sub>) - P<sub>MB,i</sub>
@@ -295,12 +288,12 @@ python tools/LYRA/echoes.py 126/2525 --review --status no_bed
 python tools/LYRA/echoes.py 126/2525 --review --all
 ```
 
-**How it works:**
+**Workflow:**
 
-1. Review mode loads the TIFF, re-extracts traces, and shows an interactive plot (CRT image + waveform)
-2. The user clicks on the CRT image to set surface or bed positions
-3. Overrides are saved to `F{FLT}_echo_overrides.json` (TWT-based, recalibration-safe)
-4. After quitting review, normal mode **automatically re-runs** on the TIFF to apply overrides and update the CSV and diagnostic PNGs
+1. Load the TIFF, re-extract traces, show interactive plot (CRT image + waveform)
+2. Click on the CRT image to set surface or bed positions
+3. Overrides save to `F{FLT}_echo_overrides.json` (TWT-based, recalibration-safe)
+4. On quit, normal mode re-runs automatically on the TIFF to apply overrides and update CSV and diagnostic PNGs
 
 **Keyboard controls:**
 
@@ -338,7 +331,7 @@ Overrides persist across sessions. Normal `echoes.py` runs (without `--review`) 
 
 **Script:** `validate_flight.py`
 
-Compares LYRA-derived ice thicknesses against three independent reference datasets. Produces a two-row validation figure and a JSON report with per-dataset comparison statistics.
+Compares LYRA-derived ice thicknesses against three reference datasets, producing a two-row validation figure and a JSON report with per-dataset statistics.
 
 ```bash
 # Run standalone:
@@ -348,7 +341,7 @@ python tools/LYRA/validate_flight.py 125
 python tools/LYRA/validate_flight.py --riggs-map
 ```
 
-This phase runs automatically at the end of `run_flight.py`.
+Runs automatically at the end of `run_flight.py`.
 
 ### Reference Datasets
 
@@ -358,7 +351,7 @@ This phase runs automatically at the end of `run_flight.py`.
 | **RIGGS** | Independent | `Data/RIGGS/riggs_stations.csv` (Bentley 1984, Table 5). 186 stations, 156 with *h*<sub>ice</sub> | Nearest good LYRA frame within 50 km (one point per station) |
 | **BEDMAP1 SPRI** | Same-source (circular) | `MISSION_ID = "SPRI_7475"` | Along-track spatial match; **spatial context only**, not for validation |
 
-**RIGGS details:** 34 seismic stations ($\pm 10$ m accuracy, preferred) and 122 radar stations (35 MHz, independent of SPRI 60 MHz). Coordinates parsed from DMS/DM format via `_parse_dms()`. Seismic shown as red squares, radar as orange squares in all figures.
+**RIGGS details:** 34 seismic stations ($\pm 10$ m accuracy, preferred) and 122 radar stations (35 MHz, independent of SPRI 60 MHz). Seismic shown as red squares, radar as orange squares in all figures.
 
 ### Validation Figure Layout
 
@@ -377,23 +370,15 @@ Each scatter panel shows: $n$, bias, RMSE, |diff|₅₀ (median absolute differe
 
 ### RIGGS Crossover Analysis
 
-`riggs_crossover()` performs per-station nearest-echo matching:
+`riggs_crossover()` matches each RIGGS station to the nearest LYRA good-echo frame:
 
-1. Load RIGGS stations and LYRA good echoes; project both to polar stereographic (EPSG:3031)
+1. Project both RIGGS stations and LYRA good echoes to polar stereographic (EPSG:3031)
 2. For each RIGGS station within the match radius (default 50 km), find the single nearest LYRA good-echo frame
 3. Return a DataFrame: station name, source (seismic/radar), *h*<sub>RIGGS</sub>, *h*<sub>LYRA</sub>, distance (m), CBD, lat, lon
 
-This avoids the along-track visualization problem where sparse RIGGS stations are hard to interpret against a dense LYRA trace.
-
 ### RIGGS Station Map
 
-`--riggs-map` generates a standalone map of all RIGGS stations on the Ross Ice Shelf:
-
-- Natural Earth basemap (reuses `load_basemap_ps()` from `plot_flight_tracks.py`)
-- Graticules with geographic labels (Ross Island, Roosevelt Island, Siple Coast, etc.)
-- Seismic stations as red squares, radar stations as orange squares
-- Station name annotations next to each marker
-- 200 km scale bar
+`--riggs-map` generates a standalone map of all RIGGS stations on the Ross Ice Shelf, with a Natural Earth basemap, graticules, geographic labels, and station name annotations. Seismic stations are red squares, radar stations orange squares.
 
 Output: `tools/LYRA/output/RIGGS_stations_map.png`
 

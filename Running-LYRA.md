@@ -99,7 +99,7 @@ python tools/LYRA/echoes.py 126/2525 --review --all
 
 **Keys:** `S` = surface mode, `B` = bed mode, click CRT image = set position, `D` = delete override, `N`/`P` = next/prev, `Q` = save and quit.
 
-After quitting, review mode **automatically re-runs** normal extraction to apply overrides and update `echoes.csv` and diagnostic PNGs. Overrides are saved to `F{FLT}_echo_overrides.json` and persist across sessions.
+On quit, normal extraction re-runs to apply overrides and update `echoes.csv` and diagnostic PNGs. Overrides are saved to `F{FLT}_echo_overrides.json` and persist across sessions.
 
 See [[LYRA Pipeline#review-mode-and-manual-overrides]] for full details.
 
