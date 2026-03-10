@@ -47,7 +47,7 @@ From Neal (1977), Table 1.1:
 
 | Parameter | Symbol | Value |
 | --------- | ------ | ----- |
-| Center frequency | *f* | 60 MHz ($\lambda = 5$ m) |
+| Center frequency | *f* | 60 MHz (lambda = 5 m) |
 | Transmit power | P_T | 1 kW = 60 dBm |
 | Pulse width | tau | 125 ns --> 14 MHz receiver bandwidth |
 | Antenna gain (raw) | *G* | 12 dB |
@@ -55,7 +55,7 @@ From Neal (1977), Table 1.1:
 | T/R switch loss | | 0.3 dB |
 | **Effective gain (one-way)** | *G*<sub>eff</sub> | **10.7 dB** = 12 - 1 - 0.3 |
 | In-flight attenuator | *A*<sub>att</sub> | Variable: 20, 30, or 40 dB (40 dB confirmed for F125) |
-| Minimum detectable signal | MDS | $-101$ dBm at 14 MHz BW |
+| Minimum detectable signal | MDS | -101 dBm at 14 MHz BW |
 | Dynamic range | | 70 dB (noise floor to main bang) |
 | Speed in air | *c*<sub>air</sub> | 300 m/us |
 | Speed in ice | *c*<sub>ice</sub> | 168 m/us (Millar 1981) |
@@ -75,7 +75,7 @@ The oscilloscope CRT has a calibrated **graticule** overlaid on the phosphor scr
 | X (time) | 1 minor | ~41 px | 0.3 us (4 minor ticks per major) |
 | Y (power) | 1 major | ~205 px | 10 dB received power |
 
-> **ASTRA calibration error:** ASTRA assumed 3.0 us/major division. The correct value is **1.5 us/major**. All ASTRA travel times are therefore **2$\times$ too large**. Never use ASTRA geometry - use LYRA only.
+> **ASTRA calibration error:** ASTRA assumed 3.0 us/major division. The correct value is **1.5 us/major**. All ASTRA travel times are therefore **2x too large**. Never use ASTRA geometry - use LYRA only.
 
 ### 3.2 Calibration Constants (LYRA defaults)
 
@@ -93,7 +93,7 @@ Y_DISP_HI  = 1700            # bottom of usable CRT display region (px)
 
 The defaults above are tuned to F125. Other flights have different oscilloscope settings. LYRA Phase 3 (`calibrate.py`) measures these per-frame from user guide picks and graticule detection.
 
-| Flight | dB/px | $y$-spacing (px) | *x*-spacing (px) | *D*<sub>anchor</sub> (px) | *y*<sub>ref</sub> (px) | MB position (px) |
+| Flight | dB/px | *y*-spacing (px) | *x*-spacing (px) | *D*<sub>anchor</sub> (px) | *y*<sub>ref</sub> (px) | MB position (px) |
 | ------ | ----- | ----------------- | ----------------- | ----------------------- | -------------------- | ---------------- |
 | F125 | 0.04762 | 210 | 202--209 | 485 | 1517--1521 | ~800 |
 | F127 | 0.04988 | 200.5 | ~205 | 375 | ~1512 | ~800 (variable: 254--1140) |
@@ -111,32 +111,32 @@ The defaults above are tuned to F125. Other flights have different oscilloscope 
 
 ### 4.1 Pixels to Relative dB
 
-The Y-axis represents **relative power in dB** (not absolute dBm). Power increases upward (lower $y$-pixel = stronger signal):
+The Y-axis represents **relative power in dB** (not absolute dBm). Power increases upward (lower *y*-pixel = stronger signal):
 
-$$P_\text{dB} = P_\text{ref} - (y - y_\text{ref}) \cdot \frac{\text{dB}}{\text{px}}$$
+`P_dB = P_ref - (y - y_ref) x (dB/px)`
 
-**Example:** A surface echo at $y = 568$ px:
+**Example:** A surface echo at *y* = 568 px:
 
-$$P_\text{dB} = -60.0 - (568 - 1507) \times 0.04878 = -60.0 + 45.84 = -14.2 \text{ dB}$$
+`P_dB = -60.0 - (568 - 1507) x 0.04878 = -60.0 + 45.84 = -14.2 dB`
 
 ### 4.2 Relative dB to Absolute dBm
 
-$$P_\text{dBm} = P_\text{dB} + \underbrace{(\text{MDS} - P_\text{NF})}_{C} + A_\text{att}$$
+`P_dBm = P_dB + (MDS - P_NF) + A_att`
 
 For F125 standard conditions:
 
-$$P_\text{dBm} = P_\text{dB} + (-101 - (-60)) + 40 = P_\text{dB} - 1$$
+`P_dBm = P_dB + (-101 - (-60)) + 40 = P_dB - 1`
 
-The noise floor (~$-60$ dB) maps to the MDS ($-101$ dBm) plus the attenuator setting (+40 dB). The calibration offset is $C = -101 - (-60) = -41$ dBm.
+The noise floor (~-60 dB) maps to the MDS (-101 dBm) plus the attenuator setting (+40 dB). The calibration offset is C = -101 - (-60) = -41 dBm.
 
 ### 4.3 Key Power Levels
 
-| Feature | Typical $y$ (px) | Power (dB) | Description |
+| Feature | Typical *y* (px) | Power (dB) | Description |
 | ------- | ----------------- | ---------- | ----------- |
 | Main bang | ~310 | ~+10 | Transmitted pulse; top of dynamic range |
-| Surface echo | ~570 | $-14$ | Aircraft-to-surface return |
-| Bed echo | ~770 | $-24$ | Through-ice return from bed |
-| Noise floor | ~1507 | $-60$ | System noise baseline |
+| Surface echo | ~570 | -14 | Aircraft-to-surface return |
+| Bed echo | ~770 | -24 | Through-ice return from bed |
+| Noise floor | ~1507 | -60 | System noise baseline |
 
 ---
 
@@ -146,15 +146,15 @@ The noise floor (~$-60$ dB) maps to the MDS ($-101$ dBm) plus the attenuator set
 
 All times are measured from the **main bang** position (*t* = 0), not from the left edge of the frame:
 
-$$\text{TWT} = (x_\text{echo} - x_\text{MB}) \cdot \frac{\mu\text{s}}{\text{px}}$$
+`TWT = (x_echo - x_MB) x (us/px)`
 
 ### 5.2 Derived Geometry
 
-$$h_\text{air} = \frac{\text{TWT}_\text{surface}}{2} \cdot c_\text{air}$$
+`h_air = TWT_surface / 2 x c_air`
 
-$$h_\text{ice} = \frac{\text{TWT}_\text{bed} - \text{TWT}_\text{surface}}{2} \cdot c_\text{ice}$$
+`h_ice = (TWT_bed - TWT_surface) / 2 x c_ice`
 
-$$h_\text{eff} = h_\text{air} + \frac{h_\text{ice}}{n_\text{ice}}$$
+`h_eff = h_air + h_ice / n_ice`
 
 Where c<sub>air</sub> = 300 m/us, c<sub>ice</sub> = 168 m/us, n<sub>ice</sub> = 1.78.
 
@@ -164,14 +164,14 @@ Where c<sub>air</sub> = 300 m/us, c<sub>ice</sub> = 168 m/us, n<sub>ice</sub> = 
 
 Frame 8 of F125 TIFF `40_0008400_0008424`, validated against **Neal (1977) Fig 1.3a**. Use as ground truth for testing any algorithm changes.
 
-| Echo | Frame *x* (px) | Frame $y$ (px) | Power (dB) | TWT (us) | Physical |
+| Echo | Frame *x* (px) | Frame *y* (px) | Power (dB) | TWT (us) | Physical |
 | ---- | --------------- | --------------- | ---------- | ------------ | -------- |
 | Surface | 1579 | 568 | -14.2 | 5.69 | *h*<sub>air</sub> = 853 m |
 | Bed | 2329 | 771 | -24.1 | 11.16 | *h*<sub>ice</sub> = 460 m |
 
 - Noise floor: -60.0 dB (y<sub>ref</sub> = 1507 px)
-- Surface SNR: $+45.8$ dB
-- Bed SNR: $+35.9$ dB (Neal annotation: ~40 dB)
+- Surface SNR: +45.8 dB
+- Bed SNR: +35.9 dB (Neal annotation: ~40 dB)
 - MB-to-bed TWT: 11.16 us (Neal annotation: ~10 us; +12% within hand-drawn annotation uncertainty)
 
 ---

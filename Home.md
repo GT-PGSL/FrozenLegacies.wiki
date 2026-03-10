@@ -40,7 +40,7 @@ Phase 1  detect_frames.py ──→  frame_index.csv
 Phase 2  pick_calibration.py ──→  cal_picks.json
 Phase 3  calibrate.py ──→  cal.csv
 Phase 4  echoes.py ──→  echoes.csv + diagnostic figures
-Phase 5  validate_flight.py ──→  validation figure + crossover analysis
+Phase 5  validate_flight.py ──→  alignment + lat/lon enrichment + validation figure
 ```
 
 All values validated against Neal 1977 Fig 1.3a (CBD 0465, F125).
@@ -49,10 +49,11 @@ All values validated against Neal 1977 Fig 1.3a (CBD 0465, F125).
 
 | Flight | TIFFs | Frames | Status |
 | ------ | ----- | ------ | ------ |
-| F125 | 5 | 258 (203 good) | Phase 5 validated |
-| F126 | 25 | 300 (113 good, 37.7% yield) | Phase 5 complete |
-| F127 | 32 | ~570 CBDs expected | Queued |
-| F128 | 82 | 979 (658 good, 67.2% yield) | Phase 5 complete |
+| F125 | 5 | 258 (203 good, 78.7%) | Phase 5 validated |
+| F126 | 25 | 300 (113 good, 37.7%) | Phase 5 complete |
+| F127 | 26 | 314 (290 good, 92.4%) | Phase 5 complete |
+| F128 | 81 | 979 (658 good, 67.2%) | Phase 5 complete |
+| F137 | -- | 215 | Phase 5 complete |
 | F141 | 1 | 12 | Phase 3 validated |
 
 Console output is ASCII-only (cp1252-safe) for Windows compatibility.

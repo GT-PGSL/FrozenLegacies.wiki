@@ -26,7 +26,7 @@ python tools/LYRA/run_flight.py 126 --skip-picks
 
 1. **Phase 1** - Runs `detect_frames.py` on all TIFFs --> prints a CBD table --> pauses for review
 2. **Phase 2** - Launches `pick_calibration.py --flight {FLT}` for interactive picks (Q = next TIFF, Esc = quit)
-3. **Phase 3** - Runs `calibrate.py` on all TIFFs --> prints quality table with **GOOD** / **CHECK** flags (CHECK = `x_spacing` deviation $> 15$ px from flight median) --> offers to fix CHECK TIFFs interactively
+3. **Phase 3** - Runs `calibrate.py` on all TIFFs --> prints quality table with **GOOD** / **CHECK** flags (CHECK = `x_spacing` deviation > 15 px from flight median) --> offers to fix CHECK TIFFs interactively
 4. **Phase 4** - Runs `echoes.py` on all TIFFs (echo extraction with per-frame gain correction)
 5. **Phase 5** - Runs `validate_flight.py` (multi-dataset validation + crossover analysis) --> prints flight summary
 
@@ -62,7 +62,7 @@ python tools/LYRA/echoes.py Data/ascope/raw/125/40_0008400_0008424-reel_begin_en
 | `--method ncc` | NCC template matching (older, 79% accuracy) |
 | `--method manual` | Read CBDs from ASTRA picks CSV |
 | `--override 3:434 10:444` | Set anchor CBDs at specific frames; sequential propagation fills between. Auto-selects `--method manual` when ASTRA data exists. |
-| `--cbd-start 432` | Bypass OCR entirely; assign $432, 433, 434, \ldots$ |
+| `--cbd-start 432` | Bypass OCR entirely; assign 432, 433, 434, ... |
 
 ---
 
@@ -108,14 +108,17 @@ See [[LYRA Pipeline#review-mode-and-manual-overrides]] for full details.
 ## Phase 5 Options
 
 ```bash
-# Standard validation (generates figure + JSON report):
+# Standard validation (computes alignment + enriches echoes with lat/lon + generates figure):
 python tools/LYRA/validate_flight.py 125
+
+# Force recomputation of CBD-to-nav alignment:
+python tools/LYRA/validate_flight.py 125 --recompute-alignment
 
 # Generate standalone RIGGS station map (no flight number needed):
 python tools/LYRA/validate_flight.py --riggs-map
 ```
 
-The validation figure includes ASTRA, RIGGS crossover, and BEDMAP1 SPRI scatter panels when comparison data is available. See [[LYRA Pipeline#phase-5-validation]] for full details.
+Phase 5 automatically computes the CBD-to-nav alignment (cached in `F{FLT}_alignment.json`), adds `lat`/`lon` columns to the echoes CSV, and generates the validation figure. See [[LYRA Pipeline#phase-5-geographic-positioning--validation]] for the alignment algorithm details.
 
 ---
 
@@ -135,11 +138,12 @@ F125/
 │   ├── F125_cal_review.json          # Quality flags (CHECK TIFFs)
 │   └── F125_CBD*_cal.png             # Calibration diagnostic figures
 ├── phase4/
-│   ├── F125_echoes.csv               # Echo extraction results
+│   ├── F125_echoes.csv               # Echo results (with lat/lon after Phase 5)
 │   ├── F125_echo_review.json         # Per-status frame lists for review
 │   ├── F125_echo_overrides.json      # Manual override picks (if any)
 │   └── F125_*_echoes.png             # Two-panel diagnostic figures
 └── validation/
+    ├── F125_alignment.json           # CBD-to-nav alignment result
     ├── F125_validation.png           # Two-row validation figure
     └── F125_validation.json          # Comparison statistics
 ```
@@ -152,10 +156,10 @@ Some frames cannot be reliably calibrated. Record in `F{FLT}_cal_picks.json` wit
 
 | Criterion | How to identify |
 | --------- | --------------- |
-| **Reel-begin artifact** | First frame of a TIFF; P<sub>MB</sub> >> -46 dB (e.g., $-5$ to $-8$ dB). Film leader before CRT settles. Exclude if P<sub>MB</sub> > -25 dB. |
+| **Reel-begin artifact** | First frame of a TIFF; P<sub>MB</sub> >> -46 dB (e.g., -5 to -8 dB). Film leader before CRT settles. Exclude if P<sub>MB</sub> > -25 dB. |
 | **Tilted graticule** | Graticule lines not parallel in the frame; no reliable grid reference |
 | **CRT window shift** | ~39 px systematic offset in the sub-baseline band; Priority B finds wrong x-grid phase |
-| **Faint/missing trace** | *P*<sub>MB</sub> far below the cluster median ($-46$ dB); main bang undetectable |
+| **Faint/missing trace** | *P*<sub>MB</sub> far below the cluster median (-46 dB); main bang undetectable |
 | **Mid-reel splice** | 2 partial frames detected mid-TIFF; post-splice frames may have MB at noise floor |
 
 ---
